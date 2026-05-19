@@ -1,9 +1,9 @@
 {
   "name": "hub-core",
-  "version": "1.3.138",
-  "description": "Clade 核心：所有 consumer 必裝。包含通用 commands / agents / design skills / spectra workflow / 通用 hooks。",
+  "version": "0.1.0",
+  "description": "Core plugin scaffold for clade-template. Heavy-example layer ships 23 sanitized skills (spectra workflow / handoff / design / review / wt). Strangers can fork + edit, or strip to empty.",
   "author": {
-    "name": "Charles",
-    "email": "abcd854884@gmail.com"
+    "name": "your-team",
+    "email": "your-team@example.com"
   }
 }

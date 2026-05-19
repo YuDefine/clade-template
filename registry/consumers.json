@@ -1,0 +1,69 @@
+{
+  "$schema": "./consumers.schema.json",
+  "$comment": "Example consumer registry — copy to consumers.json and edit for your central hub. Each consumer entry tells propagate.mjs what to sync + (optionally) what to sanitize.",
+  "schema_version": "1",
+  "consumers": [
+    {
+      "consumer_id": "central-hub-self",
+      "repo_id": "your-org/your-central-hub",
+      "role": "source-of-truth",
+      "projection_paths": {
+        "rules": ".claude/rules/",
+        "skills": ".claude/skills/",
+        "vendor": "vendor/"
+      },
+      "standard_completeness_columns": ["audit-pattern"],
+      "improvement_loop_enabled": false,
+      "business_activity": "active"
+    },
+    {
+      "consumer_id": "acme-frontend",
+      "repo_id": "your-org/acme-frontend",
+      "role": "consumer",
+      "projection_paths": {
+        "rules": ".claude/rules/",
+        "skills": ".claude/skills/",
+        "vendor": "vendor/"
+      },
+      "standard_completeness_columns": ["audit-pattern"],
+      "improvement_loop_enabled": false,
+      "business_activity": "active",
+      "workflow_model": "trunk-based",
+      "capabilities": {
+        "preview_db": "none",
+        "data_branching": "none"
+      }
+    },
+    {
+      "consumer_id": "public-template-mirror",
+      "repo_id": "your-org/public-template-mirror",
+      "role": "consumer",
+      "projection_paths": {
+        "rules": "template/.claude/rules/",
+        "skills": "template/.claude/skills/",
+        "vendor": "template/vendor/"
+      },
+      "standard_completeness_columns": ["audit-pattern"],
+      "improvement_loop_enabled": false,
+      "business_activity": "paused",
+      "workflow_model": "trunk-based",
+      "capabilities": {
+        "preview_db": "none",
+        "data_branching": "none"
+      },
+      "sanitization_profile": {
+        "consumer_name_map": {
+          "acme-frontend": "<consumer-a>",
+          "wonka-industries": "<client-w>"
+        },
+        "personal_redactions": {
+          "/Users/jane/work/your-central-hub": "<central-hub-repo>",
+          "jane.doe@example.com": "<maintainer-email>",
+          "example.com": "<maintainer-domain>"
+        },
+        "strip_marker_prefix": "public",
+        "forbidden_tokens": ["INTERNAL_SECRET_KEY"]
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+# clade-template local consumer registry (gitignored — copy to `consumers.local`)
+#
+# 每行一個 consumer 絕對路徑，可選跟 key=value 設定（空白分隔）。
+# propagate.mjs 會走過這個清單。
+# 此檔每台機器自己維護；不入 git。consumers.local 由 .gitignore 排除。
+#
+# 支援的設定：
+#   flow=main         直接在 current branch 寫 hub.json + commit + push origin
+#                     不開 PR。前提：working tree 乾淨；dirty 會 skip 並提示
+#                     propagate.mjs 預設行為
+#   flow=pr           使用單一 clade-sync branch（已存在則 reset --hard 回 current branch 後重 commit）
+#                     不自動 push；使用者自己 git push --force-with-lease + open/refresh PR
+#   flow=auto-commit  寫 hub.json + sync + 自動 commit + push origin <current>
+#                     不 stash、不 unstash — 預期 worktree 完全 clean（無 user WIP）
+#                     **只給 starter template / read-only consumer 用**
+#
+# 範例：
+#
+# /Users/jane/work/acme-frontend                  flow=main
+# /Users/jane/work/acme-admin                     flow=main
+# /Users/jane/work/public-template-mirror         flow=auto-commit
+# /Users/jane/work/legacy-monolith                flow=pr

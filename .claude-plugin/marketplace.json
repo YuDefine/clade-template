@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "clade-template",
+  "description": "Template marketplace for your central hub. Fork + rename to publish your own plugins to your consumer projects.",
+  "owner": {
+    "name": "your-team",
+    "email": "your-team@example.com"
+  },
+  "metadata": {
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "hub-core",
+      "description": "Heavy-example plugin bundling 23 sanitized skills (spectra workflow / handoff / design / review / wt / subagent-dev / upgrade-packages). Strangers can fork and edit, or run bin/strip-to-clean.mjs and write their own skills.",
+      "source": "./plugins/hub-core",
+      "category": "development"
+    }
+  ]
+}
