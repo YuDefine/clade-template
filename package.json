@@ -1,0 +1,25 @@
+{
+  "name": "clade-template",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Template for building your own multi-project AI-config central hub (rules / skills / hooks / vendor scripts → N consumer repos)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/YuDefine/clade-template"
+  },
+  "scripts": {
+    "audit:leak": "node bin/audit-template-leak.mjs",
+    "propagate": "node scripts/propagate.mjs",
+    "propagate:dry": "node scripts/propagate.mjs --dry-run",
+    "publish:major": "node scripts/publish.mjs major",
+    "publish:minor": "node scripts/publish.mjs minor",
+    "publish:patch": "node scripts/publish.mjs patch",
+    "strip:to-clean": "node bin/strip-to-clean.mjs",
+    "test": "node --test test/",
+    "validate:manifest": "node scripts/_validate-manifests.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/YuDefine/clade/blob/main/registry/consumers.schema.json",
+  "title": "clade consumer registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "consumers"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "$comment": { "type": "string" },
+    "schema_version": { "type": "string", "const": "1" },
+    "consumers": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "consumer_id",
+          "repo_id",
+          "role",
+          "projection_paths",
+          "standard_completeness_columns"
+        ],
+        "properties": {
+          "consumer_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[a-zA-Z0-9_-]+$"
+          },
+          "repo_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["source-of-truth", "consumer"]
+          },
+          "projection_paths": {
+            "type": "object",
+            "additionalProperties": { "type": "string" }
+          },
+          "standard_completeness_columns": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "improvement_loop_enabled": {
+            "type": "boolean",
+            "description": "Canary flag for improvement-loop instrumentation projection. When true, propagate.mjs projects bin/vp, bin/clade-gate, vendor/signals/, vendor/scripts/improvement-digest.mjs, registry/consumers.json, and rewrites the consumer's package.json test/lint scripts to invoke clade-gate run. When false (default), the consumer receives only the rule projection and remains uninstrumented."
+          },
+          "business_activity": {
+            "type": "string",
+            "enum": ["active", "maintenance", "paused", "auto"],
+            "description": "Signal weight dimension for improvement-loop aggregation. active=primary signal source (weight 1.0); maintenance=occasionally active, downweighted (0.3); paused=long-term inactive, excluded from cookbook generalization count (0); auto=derive from metric (past 30d non-chore commit >= 5 implies active). Orthogonal to improvement_loop_enabled but constrained: business_activity=active implies improvement_loop_enabled=true. See docs/discussions/2026-05-18-active-consumer-subset.md."
+          },
+          "workflow_model": {
+            "type": "string",
+            "enum": ["trunk-based", "pr-merge-based"],
+            "description": "Deploy workflow model. 'trunk-based'=push to main triggers staging deploy + tag triggers production deploy; pull_request triggers (if present) only run CI checks, NOT deploy gates. 'pr-merge-based'=deploy only happens after PR merge. Orthogonal to whether the repo uses pull_request workflows for CI. Audit + cookbook key off this for schema-migration-gate trigger selection."
+          },
+          "capabilities": {
+            "type": "object",
+            "description": "Consumer-declared capability levels for clade standards. Audit scripts compare declaration vs reality and surface drift in improvement-digest. Adding capabilities does not change projection behavior — purely informational + auditable.",
+            "additionalProperties": false,
+            "properties": {
+              "preview_db": {
+                "type": "string",
+                "enum": ["none", "diff-only", "compose-stack", "lxc-stack"],
+                "description": "PR-isolated DB preview environment level. See rules/core/db-preview-env.md. 'none'=no validation gate; 'diff-only'=schema-migration-gate via throwaway PG in CI; 'compose-stack'=full docker-compose stack per change; 'lxc-stack'=rare high-fidelity LXC-per-change lane (manual)."
+              },
+              "data_branching": {
+                "type": "string",
+                "enum": ["none", "synthetic", "sanitized-subset"],
+                "description": "Test data origin. 'none'=no test data; 'synthetic'=fixture-generated; 'sanitized-subset'=production data subset run through deterministic masking pipeline before leaving prod boundary."
+              }
+            }
+          },
+          "sanitization_profile": {
+            "type": "object",
+            "description": "Optional per-consumer redaction map. When present, propagate.mjs applies sanitization to projected files (LOCKED clade-managed rules/skills/commands/agents) before writing. Used for consumers whose repo is publicly distributed (open-source starter / template) — strips other consumers' business names, maintainer personal identifiers, and stripping HTML-comment-marked sections from projected content. Omit for private consumers (default: no sanitization).",
+            "additionalProperties": false,
+            "properties": {
+              "consumer_name_map": {
+                "type": "object",
+                "description": "Regex word-boundary substitutions for other consumers' business names. Keys = source token (treated as regex with \\b boundaries); values = replacement. sanitization-governance.mjs sorts keys longest-first to avoid prefix collisions (e.g. 'product-alpha-edge' processed before 'alpha').",
+                "additionalProperties": { "type": "string" }
+              },
+              "personal_redactions": {
+                "type": "object",
+                "description": "Literal (non-regex) string substitutions for maintainer personal identifiers — absolute paths, emails, domains, private repo URLs. sanitization-governance.mjs sorts source strings longest-first.",
+                "additionalProperties": { "type": "string" }
+              },
+              "strip_marker_prefix": {
+                "type": "string",
+                "description": "HTML comment marker prefix. Content between '<!-- {prefix}:strip-begin -->' and '<!-- {prefix}:strip-end -->' is removed entirely from projected files. Example: 'starter' matches '<!-- starter:strip-begin -->'. Marker is invisible to markdown viewers, transparent to consumers without this profile.",
+                "minLength": 1
+              },
+              "forbidden_tokens": {
+                "type": "array",
+                "description": "Post-sanitization assertion list. detectForbiddenTokens() greps every projected file after sanitize and emits stderr warn for each leak. Use to catch cases where consumer_name_map / personal_redactions missed a variant (e.g. case-folded, hyphenated).",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

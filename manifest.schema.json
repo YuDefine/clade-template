@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://raw.githubusercontent.com/YuDefine/clade-template/main/manifest.schema.json",
+  "title": "central hub consumer manifest",
+  "description": "由 consumer repo 的 .claude/hub.json 使用，宣告該專案吃哪些 module。Module 名稱與 enum values 由你的中央倉自己定義 — clade-template 提供 schema 骨架，你 fork 後依自家需求調整。",
+  "type": "object",
+  "required": ["version", "modules"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "version": {
+      "type": "string",
+      "description": "consumer 對齊的中央倉版本（整套 plugin + rules 共版本號）",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "modules": {
+      "type": "object",
+      "description": "Module 宣告。每個 key/value 對應一個維度（auth / runtime / framework 等），value 是該維度的具體選擇。Fork 後依你的中央倉支援的選項定義 enum。預設保留 additionalProperties=true 以利初期實驗；正式化時改為固定 enum + additionalProperties=false。",
+      "additionalProperties": { "type": "string" }
+    },
+    "localHooks": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "consumer 自家持有的 .claude/hooks/*.sh 檔名白名單（_bootstrap-check.sh 永遠視為白名單，不需列出）。其他 .sh 檔會被 sync 視為 plugin 接管後的殘骸並可清除。"
+    }
+  }
+}

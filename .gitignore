@@ -1,0 +1,14 @@
+node_modules/
+*.log
+.DS_Store
+
+# Per-machine consumer paths registry (each maintainer keeps own list)
+consumers.local
+
+# Per-machine working state
+.clade/
+
+# OS / editor
+.idea/
+.vscode/
+*.swp
