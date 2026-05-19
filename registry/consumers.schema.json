@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/YuDefine/clade/blob/main/registry/consumers.schema.json",
+  "$id": "https://github.com/YuDefine/clade-template/blob/main/registry/consumers.schema.json",
   "title": "clade consumer registry",
   "type": "object",
   "additionalProperties": false,
